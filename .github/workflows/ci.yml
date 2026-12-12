@@ -68,7 +68,7 @@ jobs:
           - distro: archlinux:latest
             prepare: pacman -Syu --noconfirm git ca-certificates curl tar
           - distro: alpine:3.20
-            prepare: apk add --no-cache git ca-certificates curl tar
+            prepare: apk add --no-cache bash git ca-certificates curl tar
     runs-on: ubuntu-latest
     container: ${{ matrix.distro }}
     env:
@@ -90,6 +90,7 @@ jobs:
           check-latest: true
 
       - name: Test
+        shell: bash
         run: go test -count=1 ./...
 
   fuzz:
