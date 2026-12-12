@@ -32,7 +32,8 @@
 - 根包与全部子包语句覆盖率保持 100%；
 - race、vet、staticcheck、fuzz 与 govulncheck 全绿。
 - 容器矩阵显式设置标准 `PATH` 并使用 `bash` 执行测试，避免 Rocky Linux
-  在 `setup-go` 后无法解析默认 `sh`；Alpine 同步安装 `bash`。
+  在 `setup-go` 后无法解析 shell；Rocky / Alpine 显式安装 `bash`，
+  测试使用 `/bin/bash` 绝对路径。
 
 ## [v1.2.0] - 2026-08-11
 
