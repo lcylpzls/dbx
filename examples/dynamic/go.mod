@@ -1,6 +1,6 @@
 module github.com/lcylpzls/dbx/examples/dynamic
 
-go 1.26.5
+go 1.26.12
 
 require github.com/lcylpzls/dbx v1.0.3
 

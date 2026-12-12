@@ -40,9 +40,27 @@ type (
 	Option           = core.Option
 	DB               = core.DB
 	Dialect          = core.Dialect
+	SQLType          = core.SQLType
 	Metrics          = core.Metrics
 	QueryEvent       = core.QueryEvent
 	EventHook        = core.EventHook
+)
+
+const (
+	// SQLUUID 表示 UUID 类型。
+	SQLUUID = core.SQLUUID
+	// SQLBigInt 表示 64 位整数类型。
+	SQLBigInt = core.SQLBigInt
+	// SQLBoolean 表示布尔类型。
+	SQLBoolean = core.SQLBoolean
+	// SQLJSON 表示 JSON 类型。
+	SQLJSON = core.SQLJSON
+	// SQLBinary 表示二进制类型。
+	SQLBinary = core.SQLBinary
+	// SQLText 表示文本类型。
+	SQLText = core.SQLText
+	// SQLTimestamp 表示 UTC Unix 毫秒时间戳类型。
+	SQLTimestamp = core.SQLTimestamp
 )
 
 func WithIsolation(level sql.IsolationLevel) TxOption { return core.WithIsolation(level) }
@@ -69,6 +87,11 @@ func IsDuplicate(err error) bool             { return core.IsDuplicate(err) }
 func Raw(sql string, args ...any) Query      { return core.Raw(sql, args...) }
 func Select(sql string) *SelectQuery         { return core.Select(sql) }
 func RegisterDialect(name string, d Dialect) { core.RegisterDialect(name, d) }
+
+// TypeName 返回逻辑 SQL 类型在指定方言中的列类型名。
+func TypeName(d Dialect, kind SQLType) (string, error) {
+	return core.TypeName(d, kind)
+}
 func One[T any](ctx context.Context, runner QueryRunner, q Query) (T, error) {
 	return core.One[T](ctx, runner, q)
 }

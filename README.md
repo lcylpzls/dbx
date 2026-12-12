@@ -2,10 +2,10 @@
 
 基于 `database/sql` 的薄数据访问层:统一、安全、可读、可观测,支持 MySQL、SQLite、PostgreSQL。
 
-[![Go Version](https://img.shields.io/badge/Go-%3E%3D1.26.5-00ADD8?style=flat&logo=go)](https://go.dev/)
+[![Go Version](https://img.shields.io/badge/Go-%3E%3D1.26.12-00ADD8?style=flat&logo=go)](https://go.dev/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-> 当前状态:**v1.2.0**。完整功能已实现并通过 CI/Release 全绿。
+> 当前状态:**v1.3.0**。功能已实现，本地质量门禁通过；CI/Release 待提交后验证。
 
 ## 定位
 
@@ -15,7 +15,8 @@ dbx **不是 ORM**,不解决「帮你写 SQL」的问题;它解决的是原生 S
 - 统一的事务边界与嵌套保存点;
 - 结构体扫描(泛型为主,反射兜底);
 - 动态查询的安全构造(参数占位 + 标识符白名单);
-- 三种方言差异的最小化处理(占位符、分页);
+- 三种方言差异的最小化处理(类型名、占位符、分页、布尔字面量、
+  RETURNING / FOR UPDATE 能力与 UPSERT 前缀);
 - 与 logx / errx 打通的日志、错误与可观测性;
 - 内置轻量迁移与 confx TOML 配置接入。
 
@@ -80,6 +81,33 @@ func main() {
 
 `dbx/sqlite` 支持连接级 PRAGMA 选项(`WithPragma("journal_mode", "WAL")` 等),
 通过 DSN `_pragma` 参数保证连接池每个连接都生效。
+
+## 跨方言 SQL 生成
+
+下游只表达逻辑类型和 SQL 片段意图，由当前方言返回目标 SQL：
+
+```go
+uuidType, err := dbx.TypeName(db.Dialect(), dbx.SQLUUID)
+trueLiteral := db.Dialect().BooleanLiteral(true)
+upsertPrefix, err := db.Dialect().UpsertClause("id")
+
+if db.Dialect().SupportsReturning() {
+	// 生成当前数据库支持的 RETURNING 子句。
+}
+```
+
+| 逻辑类型 | PostgreSQL | SQLite | MySQL |
+| --- | --- | --- | --- |
+| `SQLUUID` | `uuid` | `text` | `char(36)` |
+| `SQLBigInt` | `bigint` | `integer` | `bigint` |
+| `SQLBoolean` | `boolean` | `integer` | `tinyint(1)` |
+| `SQLJSON` | `jsonb` | `text` | `json` |
+| `SQLBinary` | `bytea` | `blob` | `longblob` |
+| `SQLText` | `text` | `text` | `longtext` |
+| `SQLTimestamp` | `bigint` | `integer` | `bigint` |
+
+动态值始终使用绑定参数；`TypeName` 不负责 `varchar(n)`、`decimal(p,s)`
+等参数化 DDL，也不承诺 PostgreSQL 数组、范围等专有类型可跨库等价。
 
 ## 方言子包
 

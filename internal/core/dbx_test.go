@@ -39,6 +39,9 @@ func TestOpenSuccess(t *testing.T) {
 	if err := db.Ping(ctx); err != nil {
 		t.Errorf("Ping 失败：%v", err)
 	}
+	if got := db.Dialect().Name(); got != "generic" {
+		t.Errorf("Dialect 名称不符：got %q, want generic", got)
+	}
 }
 
 func TestOpenKnownDialect(t *testing.T) {

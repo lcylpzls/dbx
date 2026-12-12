@@ -106,6 +106,11 @@ type DB struct {
 	dialect Dialect
 }
 
+// Dialect 返回当前数据库使用的方言，不转移连接或关闭责任。
+func (db *DB) Dialect() Dialect {
+	return db.dialect
+}
+
 // Open 按方言名打开数据库并探测连接。
 // dialect 支持 "mysql" / "sqlite" / "postgres"(需先导入对应子包),
 // 也允许直接使用已注册的驱动名。

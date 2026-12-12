@@ -1,6 +1,6 @@
 module github.com/lcylpzls/dbx/examples/migrate
 
-go 1.26.5
+go 1.26.12
 
 require (
 	github.com/lcylpzls/clix v1.4.3

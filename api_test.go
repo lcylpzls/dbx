@@ -36,6 +36,9 @@ func TestPublicAPI(t *testing.T) {
 	_ = dbx.Raw("SELECT 1", "a")
 	_ = dbx.Select("SELECT * FROM t")
 	dbx.RegisterDialect("smoke", nil)
+	if _, err := dbx.TypeName(nil, dbx.SQLUUID); err == nil {
+		t.Fatal("nil 方言应返回错误")
+	}
 	_, _ = dbx.One[int](context.Background(), fakeRunner{}, dbx.Raw("SELECT 1"))
 	_, _ = dbx.OneWith[int](context.Background(), fakeRunner{}, dbx.Raw("SELECT 1"), func(dbx.Row) (int, error) { return 0, nil })
 	_, _ = dbx.List[int](context.Background(), fakeRunner{}, dbx.Raw("SELECT 1"))
@@ -58,6 +61,13 @@ func TestPublicAPI(t *testing.T) {
 	_ = dbx.CodeCloseFailed
 	_ = dbx.CodeDuplicate
 	_ = dbx.CodeMigrationFailed
+	_ = dbx.SQLUUID
+	_ = dbx.SQLBigInt
+	_ = dbx.SQLBoolean
+	_ = dbx.SQLJSON
+	_ = dbx.SQLBinary
+	_ = dbx.SQLText
+	_ = dbx.SQLTimestamp
 
 	var _ dbx.Tx
 	var _ dbx.TraceAttr
@@ -71,9 +81,11 @@ func TestPublicAPI(t *testing.T) {
 	var _ dbx.Option
 	var _ dbx.DB
 	var _ dbx.Dialect
+	var _ dbx.SQLType
 	var _ dbx.Metrics
 	var _ dbx.QueryEvent
 	var _ dbx.EventHook
+	var _ = (*dbx.DB).Dialect
 }
 
 // fakeRunner 是冒烟测试用的查询执行器（恒返回错误）。

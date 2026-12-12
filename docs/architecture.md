@@ -11,7 +11,7 @@
 │ dbx 核心包                                        │
 │  DB / Tx / 扫描 / 构造器 / 错误 / 日志 / 指标     │
 ├───────────────────────────────────────────────────┤
-│ Dialect 方言层(占位符 / 分页 / Returning)        │
+│ Dialect 方言层(类型 / 占位符 / 分页 / SQL 片段)  │
 ├───────────────────────────────────────────────────┤
 │ database/sql + 第三方驱动(由子包导入)            │
 ├───────────────────────────────────────────────────┤
@@ -56,13 +56,29 @@ type Dialect interface {
     QuoteIdent(name string) (string, error) // 白名单校验后加引号
     LimitOffset(start int, limit, offset int64) (string, []any)
     // start 是分页参数在全部参数中的起始序号(PostgreSQL 计算 $n 需要)
+    TypeName(kind SQLType) (string, error)
+    BooleanLiteral(value bool) string
+    SupportsReturning() bool
+    SupportsForUpdate() bool
+    UpsertClause(target string) (string, error)
 }
 ```
 
 **不翻译** SELECT / UPDATE / DELETE 主体;不处理 JOIN、子查询、函数等语法差异——这些留给开发者按目标数据库编写。
 
-> Returning 相关能力(SupportsReturning / InsertReturning)延后到 P5
-> 事务与插入辅助设计时再定。
+跨方言 SQL 生成能力:
+
+| 能力 | PostgreSQL | SQLite | MySQL |
+| --- | --- | --- | --- |
+| 逻辑类型名 | 支持 | 支持 | 支持 |
+| 布尔字面量 | 支持 | 支持 | 支持 |
+| RETURNING | 支持 | 支持 | 不支持 |
+| FOR UPDATE | 支持 | 不支持 | 支持 |
+| UPSERT 前缀 | 支持 | 支持 | 支持 |
+
+`SQLType` 只覆盖稳定的公共类型；参数化 DDL、PostgreSQL 数组/范围/
+网络类型、MySQL `ENUM` / `SET` / 空间类型继续使用各数据库静态迁移 SQL。
+动态值必须作为绑定参数传递，方言层只生成固定类型名和受控 SQL 片段。
 
 ## 5. 构造器设计
 

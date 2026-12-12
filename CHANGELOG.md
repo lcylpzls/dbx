@@ -1,5 +1,36 @@
 # 更新日志
 
+## [v1.3.0] - 2026-12-12
+
+### 新增
+
+- 新增 `SQLType` 与 `SQLUUID` / `SQLBigInt` / `SQLBoolean` / `SQLJSON` /
+  `SQLBinary` / `SQLText` / `SQLTimestamp` 逻辑类型；
+- PostgreSQL、SQLite、MySQL 方言提供跨方言类型名、布尔字面量、
+  RETURNING / FOR UPDATE 能力标志和 UPSERT 前缀；
+- 新增 `TypeName(d, kind)` 与 `DB.Dialect()`，下游无需按驱动名编写类型分支。
+
+### 破坏性变更
+
+- 公开 `Dialect` 接口新增 `TypeName`、`BooleanLiteral`、`SupportsReturning`、
+  `SupportsForUpdate` 与 `UpsertClause` 五个方法；
+- 自定义方言实现需要补齐新方法后才能继续满足 `dbx.Dialect`。
+
+### 边界
+
+- `TypeName` 只覆盖公共逻辑类型，不生成 `varchar(n)`、`decimal(p,s)` 等参数化 DDL；
+- PostgreSQL 数组/范围/网络类型、MySQL `ENUM` / `SET` / 空间类型等保持静态 SQL；
+- 动态值继续使用绑定参数，不新增 SQL 值拼接口。
+
+### 安全
+
+- Go 基线由 1.26.5 提升至 1.26.12，修复 Go 漏洞库命中的标准库安全问题；
+- `golang.org/x/text` 由 v0.40.0 升级至 v0.41.0，修复 GO-2026-6629。
+
+### 质量
+
+- 根包与全部子包语句覆盖率保持 100%；
+- race、vet、staticcheck、fuzz 与 govulncheck 全绿。
 
 ## [v1.2.0] - 2026-08-11
 
