@@ -29,6 +29,7 @@ jobs:
     container: ${{ matrix.distro }}
     env:
       CGO_ENABLED: '0'
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     steps:
       - name: Prepare environment
         run: ${{ matrix.prepare }}

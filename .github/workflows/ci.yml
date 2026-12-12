@@ -75,6 +75,7 @@ jobs:
       # 容器矩阵仅验证纯 Go 构建链路（glibc/musl 差异），
       # cgo/race 由 ubuntu 主机作业覆盖。
       CGO_ENABLED: '0'
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     steps:
       - name: Prepare environment
         run: ${{ matrix.prepare }}
